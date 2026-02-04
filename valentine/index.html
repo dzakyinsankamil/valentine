@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIONEER CT-10 | WIDE METER EDITION</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pioneer-silver: #dcdcdc;
+            --led-blue: #00f2ff;
+            --led-red: #ff0000;
+            --paper-white: #ffffff;
+            --tape-red: #b22222;
+        }
+
+        body {
+            margin: 0; padding: 0; height: 100vh;
+            display: flex; justify-content: center; align-items: flex-end;
+            background: #020202; font-family: 'Share Tech Mono', monospace;
+            overflow: hidden;
+        }
+
+        .audio-setup {
+            display: flex; align-items: flex-end; gap: 30px;
+            position: relative; margin-bottom: 20px;
+        }
+
+        /* --- SPEAKER --- */
+        .speaker {
+            width: 100px; height: 320px; background: #3d2b1f; border: 4px solid #2a1b12;
+            display: flex; flex-direction: column; align-items: center; padding-top: 20px;
+            box-shadow: 0 10px 50px rgba(0,0,0,1);
+        }
+        .grill { width: 80px; height: 260px; background: #080808; border-radius: 2px; }
+
+        /* --- STACK SYSTEM --- */
+        .stack { display: flex; flex-direction: column; gap: 5px; position: relative; }
+
+        .unit {
+            width: 520px; /* Diperlebar sedikit untuk ruang meter */
+            background: linear-gradient(180deg, #eeeeee 0%, #999999 100%);
+            border: 2px solid #555; border-radius: 2px; padding: 15px; box-sizing: border-box;
+        }
+
+        /* TAPE DECK DENGAN WIDE METER */
+        .deck { height: 170px; z-index: 20; position: relative; }
+        .deck-front { display: flex; gap: 10px; height: 90px; }
+        
+        .tape-door {
+            width: 200px; height: 100%; background: #050505; border: 3px solid #333;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .reel { width: 22px; height: 22px; border: 2px dashed #444; border-radius: 50%; margin: 0 25px; animation: spin 2s linear infinite paused; }
+        .playing .reel { animation-play-state: running; }
+
+        /* WIDE LED METER - Mengisi Sisa Ruang */
+        .wide-meter-panel { 
+            flex: 1; background: #000; height: 100%; border: 2px solid #444;
+            display: flex; flex-direction: column; justify-content: center; padding: 0 10px; gap: 12px;
+        }
+        .led-row { display: flex; gap: 2px; width: 100%; }
+        .led-dot { flex: 1; height: 8px; background: #1a1a1a; border-radius: 1px; }
+        
+        /* Animasi LED per segmen untuk efek visual panjang */
+        .playing .led-dot.blue { animation: blink-blue 0.2s infinite alternate; }
+        .playing .led-dot.red { animation: blink-red 0.3s infinite alternate; }
+        /* Variasi delay agar gerakan lampu lebih natural */
+        .playing .led-row .led-dot:nth-child(odd) { animation-duration: 0.25s; }
+
+        /* AMPLIFIER */
+        .amp { height: 140px; display: flex; align-items: center; justify-content: space-between; }
+        .knob-vol { width: 55px; height: 55px; background: radial-gradient(circle, #ddd, #999); border: 2px solid #777; border-radius: 50%; position: relative; }
+        .knob-vol::after { content: ''; position: absolute; top: 5px; left: 50%; width: 2px; height: 10px; background: #333; transform: translateX(-50%); }
+
+        /* --- CASSETTE --- */
+        .cassette {
+            position: absolute; width: 190px; height: 130px;
+            background: #0a0a0a; bottom: 330px; left: 130px;
+            border-radius: 5px; border: 1px solid #333; cursor: pointer;
+            transition: 0.8s cubic-bezier(0.5, 0, 0.2, 1); z-index: 35;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.9);
+        }
+        .tape-label { width: 94%; height: 78%; background: #222; margin: 4px auto; border-radius: 2px; display: flex; flex-direction: column; overflow: hidden; }
+        .label-header { background: var(--tape-red); color: #fff; font-size: 8px; padding: 4px 8px; font-weight: bold; }
+        .label-body { flex: 1; background: #ddd; padding: 5px; position: relative; }
+        .label-text { font-size: 9px; font-weight: bold; color: #111; border-bottom: 1px solid #999; margin-bottom: 25px; }
+        .cassette-holes { display: flex; gap: 40px; justify-content: center; }
+        .hole { width: 28px; height: 28px; background: #000; border-radius: 50%; border: 3px solid #777; }
+
+        /* --- THE LETTER --- */
+        .letter {
+            position: absolute; bottom: 180px; left: 50%; transform: translateX(-50%) translateY(100%);
+            width: 310px; height: 0; background: var(--paper-white);
+            z-index: 10; transition: 1s cubic-bezier(0.19, 1, 0.22, 1);
+            overflow: hidden; opacity: 0; border-radius: 4px;
+        }
+        .letter.reveal { 
+            height: 330px; transform: translateX(-50%) translateY(-130px); 
+            padding: 25px; opacity: 1; box-shadow: 0 -20px 60px rgba(0,0,0,0.8); 
+        }
+
+        /* Animations */
+        .inserted.cassette { transform: translateY(245px) scale(0.9); opacity: 0; pointer-events: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes blink-blue { from { background: #1a1a1a; } to { background: var(--led-blue); box-shadow: 0 0 10px var(--led-blue); } }
+        @keyframes blink-red { from { background: #1a1a1a; } to { background: var(--led-red); box-shadow: 0 0 10px var(--led-red); } }
+        
+        .controls { display: flex; gap: 5px; margin-top: 15px; }
+        .btn { width: 40px; height: 22px; background: #ccc; border: 1px solid #777; font-size: 7px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="audio-setup">
+        <div class="speaker"><div class="grill"></div></div>
+
+        <div class="stack" id="system">
+            <div class="unit deck">
+                <div style="font-size: 10px; font-weight: bold; color: #222; margin-bottom: 5px;">PIONEER CT-10 STEREO DECK</div>
+                <div class="deck-front">
+                    <div class="tape-door"><div class="reel"></div><div class="reel"></div></div>
+                    
+                    <div class="wide-meter-panel">
+                        <div class="led-row">
+                            <div class="led-dot blue"></div><div class="led-dot blue"></div><div class="led-dot blue"></div><div class="led-dot blue"></div><div class="led-dot blue"></div><div class="led-dot blue"></div><div class="led-dot red"></div><div class="led-dot red"></div>
+                        </div>
+                        <div class="led-row">
+                            <div class="led-dot blue"></div><div class="led-dot blue"></div><div class="led-dot blue"></div><div class="led-dot blue"></div><div class="led-dot blue"></div><div class="led-dot blue"></div><div class="led-dot red"></div><div class="led-dot red"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="controls">
+                    <div class="btn">REW</div><div class="btn">FF</div>
+                    <div class="btn" style="background:#fff;">PLAY</div>
+                    <div class="btn" id="stopBtn" style="background:#800; color:white;">STOP</div>
+                </div>
+            </div>
+
+            <div class="unit amp">
+                <div>
+                    <div style="font-size: 10px; font-weight: bold; color: #222;">PIONEER SA-508 AMPLIFIER</div>
+                    <div style="display:flex; gap:10px; margin-top:10px;">
+                        <div style="width:10px; height:20px; background:#aaa; border:1px solid #777;"></div>
+                        <div style="width:10px; height:20px; background:#aaa; border:1px solid #777;"></div>
+                    </div>
+                </div>
+                <div class="knob-vol"></div>
+            </div>
+
+            <div class="cassette" id="cassette">
+                <div class="tape-label">
+                    <div class="label-header">MAXELL UD-II 90</div>
+                    <div class="label-body">
+                        <div class="label-text">MIXTAPE</div>
+                        <div class="cassette-holes">
+                            <div class="hole"></div>
+                            <div class="hole"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="letter" id="letter">
+                <div style="color: #1a1a1a;">
+                    <h2 style="font-family: 'Oswald', sans-serif; color: var(--tape-red); border-bottom: 2px solid var(--tape-red); margin-top: 0;">Side A:</h2>
+                    <p style="font-size: 0.85rem; line-height: 1.6;">
+                        Every moment with you is like a beautiful melody that I never want to end. <br><br>
+                        Thank you for being my peace, my joy, and my favorite person. You make the world a much more beautiful place just by being in it.<br><br>
+                        May your day be as lovely as your smile.<br><br>
+                        <b>— dzaky</b>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="speaker"><div class="grill"></div></div>
+    </div>
+
+    <script>
+        const cassette = document.getElementById('cassette');
+        const system = document.getElementById('system');
+        const letter = document.getElementById('letter');
+        const stopBtn = document.getElementById('stopBtn');
+
+        cassette.addEventListener('click', () => {
+            cassette.classList.add('inserted');
+            setTimeout(() => system.classList.add('playing'), 900);
+            setTimeout(() => letter.classList.add('reveal'), 1400);
+        });
+
+        stopBtn.addEventListener('click', () => {
+            letter.classList.remove('reveal');
+            system.classList.remove('playing');
+            setTimeout(() => {
+                cassette.classList.remove('inserted');
+            }, 600);
+        });
+    </script>
+</body>
+</html>
